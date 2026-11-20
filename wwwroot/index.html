@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101b2d">
+  <title>Tufix CP Desk</title>
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <section id="login-screen" class="login-screen">
+    <div class="login-card">
+      <div class="brand-mark">T</div>
+      <p class="eyebrow">LOCAL WORKSPACE</p>
+      <h1>Component Protection Desk</h1>
+      <p id="login-description" class="muted">Sign in with your technician account.</p>
+      <form id="login-form">
+        <label for="login-username">Username</label>
+        <input id="login-username" name="username" autocomplete="username" required>
+        <label for="login-password">Password</label>
+        <input id="login-password" name="password" type="password" autocomplete="current-password" required>
+        <button class="button button-primary full-width" type="submit">Sign in</button>
+        <p id="login-error" class="form-error" role="alert"></p>
+      </form>
+      <form id="bootstrap-form" hidden>
+        <label for="setup-code">One-time setup code</label>
+        <input id="setup-code" name="setupCode" type="password" autocomplete="off" required>
+        <label for="setup-username">Administrator username</label>
+        <input id="setup-username" name="username" minlength="3" maxlength="32" autocomplete="username" required>
+        <label for="setup-password">Administrator password</label>
+        <input id="setup-password" name="password" type="password" minlength="14" maxlength="128" autocomplete="new-password" required>
+        <button class="button button-primary full-width" type="submit">Create administrator</button>
+        <p id="bootstrap-error" class="form-error" role="alert"></p>
+        <p class="fine-print">The setup code is printed once in the application terminal. Choose a unique password with at least 14 characters.</p>
+      </form>
+      <p class="fine-print">Offline service administration only. No ECU, vehicle network, or OEM service connection.</p>
+    </div>
+  </section>
+
+  <div id="app-shell" class="app-shell" hidden>
+    <aside class="sidebar">
+      <a class="brand" href="#" data-view="dashboard">
+        <span class="brand-mark">T</span>
+        <span><strong>Tufix</strong><small>CP Desk</small></span>
+      </a>
+      <p class="nav-label">WORKSPACE</p>
+      <nav id="navigation" aria-label="Main navigation">
+        <button class="nav-item active" data-view="dashboard"><span class="nav-icon">◫</span>Overview</button>
+        <button class="nav-item" data-view="vehicles"><span class="nav-icon">▣</span>Vehicles</button>
+        <button class="nav-item" data-view="modules"><span class="nav-icon">▤</span>Modules</button>
+        <button class="nav-item" data-view="work-orders"><span class="nav-icon">☷</span>Work orders</button>
+        <button class="nav-item" data-view="ownership"><span class="nav-icon">✓</span>Ownership review</button>
+        <button class="nav-item" data-view="team" hidden><span class="nav-icon">♙</span>Team accounts</button>
+        <button class="nav-item" data-view="simulator"><span class="nav-icon">⌁</span>Handshake simulator</button>
+        <button class="nav-item" data-view="audit"><span class="nav-icon">◷</span>Audit trail</button>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="offline-card"><span class="status-dot"></span><span><strong>Offline mode</strong><small>Data stays on this device</small></span></div>
+        <button id="logout-button" class="nav-item logout-button"><span class="nav-icon">↪</span>Lock workspace</button>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <header class="topbar">
+        <div>
+          <p class="eyebrow">SERVICE WORKSPACE</p>
+          <h1 id="page-title">Overview</h1>
+        </div>
+        <div class="topbar-right">
+          <span id="current-user" class="user-badge"></span>
+          <button id="change-password-button" class="button button-secondary button-small">Change password</button>
+          <span class="offline-badge"><span class="status-dot"></span>LOCAL ONLY</span>
+          <button id="create-button" class="button button-primary">＋ <span>New vehicle</span></button>
+        </div>
+      </header>
+      <div id="notice" class="notice" role="status" hidden></div>
+      <section id="view-container" aria-live="polite"></section>
+      <footer class="footer-note">Use VIN and serial suffixes only. This workspace does not perform adaptation, unlocks, coding, or vehicle communication.</footer>
+    </main>
+  </div>
+
+  <dialog id="record-dialog" class="record-dialog">
+    <form id="record-form">
+      <div class="dialog-header"><div><p class="eyebrow">NEW RECORD</p><h2 id="dialog-title">Add record</h2></div><button class="icon-button" type="button" data-close-dialog aria-label="Close dialog">×</button></div>
+      <div id="dialog-fields" class="dialog-fields"></div>
+      <div class="dialog-actions"><button class="button button-secondary" type="button" data-close-dialog>Cancel</button><button id="save-record" class="button button-primary" type="submit">Save record</button></div>
+      <p id="dialog-error" class="form-error" role="alert"></p>
+    </form>
+  </dialog>
+</body>
+</html>
