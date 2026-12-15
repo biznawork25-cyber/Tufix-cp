@@ -1,0 +1,34 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.0.31903.59
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TufixCp", "TufixCp.csproj", "{DA8ED4D9-4270-46A9-B353-BB8436B7141F}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TufixCp.Domain", "TufixCp.Domain\TufixCp.Domain.csproj", "{3BF8A3B3-E97F-49CD-BB97-2AECFDF31FA8}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TufixCp.Domain.Tests", "TufixCp.Domain.Tests\TufixCp.Domain.Tests.csproj", "{8BB34B84-6BC6-465A-AE49-056A4AB79509}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{DA8ED4D9-4270-46A9-B353-BB8436B7141F}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{DA8ED4D9-4270-46A9-B353-BB8436B7141F}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{DA8ED4D9-4270-46A9-B353-BB8436B7141F}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{DA8ED4D9-4270-46A9-B353-BB8436B7141F}.Release|Any CPU.Build.0 = Release|Any CPU
+		{3BF8A3B3-E97F-49CD-BB97-2AECFDF31FA8}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{3BF8A3B3-E97F-49CD-BB97-2AECFDF31FA8}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{3BF8A3B3-E97F-49CD-BB97-2AECFDF31FA8}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{3BF8A3B3-E97F-49CD-BB97-2AECFDF31FA8}.Release|Any CPU.Build.0 = Release|Any CPU
+		{8BB34B84-6BC6-465A-AE49-056A4AB79509}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{8BB34B84-6BC6-465A-AE49-056A4AB79509}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{8BB34B84-6BC6-465A-AE49-056A4AB79509}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{8BB34B84-6BC6-465A-AE49-056A4AB79509}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+EndGlobal

@@ -3,27 +3,40 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#101b2d">
+  <meta name="theme-color" content="#0f172a">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" type="image/svg+xml" href="/icon.svg">
+  <link rel="apple-touch-icon" href="/icon-192.png">
   <title>Tufix CP Desk</title>
   <link rel="stylesheet" href="/styles.css">
-  <script src="/app.js" defer></script>
+  <script type="module" src="/app.js"></script>
 </head>
 <body>
-  <section id="login-screen" class="login-screen">
+  <!-- Login Screen -->
+  <section id="login-screen" class="login-screen" role="main">
     <div class="login-card">
-      <div class="brand-mark">T</div>
+      <div class="brand-mark" aria-hidden="true">T</div>
       <p class="eyebrow">LOCAL WORKSPACE</p>
       <h1>Component Protection Desk</h1>
       <p id="login-description" class="muted">Sign in with your technician account.</p>
-      <form id="login-form">
+
+      <!-- Login Form -->
+      <form id="login-form" autocomplete="on">
         <label for="login-username">Username</label>
         <input id="login-username" name="username" autocomplete="username" required>
         <label for="login-password">Password</label>
         <input id="login-password" name="password" type="password" autocomplete="current-password" required>
         <button class="button button-primary full-width" type="submit">Sign in</button>
-        <p id="login-error" class="form-error" role="alert"></p>
+        <p id="login-error" class="form-error" role="alert" aria-live="polite"></p>
       </form>
-      <form id="bootstrap-form" hidden>
+
+      <!-- First-Run Bootstrap Form -->
+      <form id="bootstrap-form" hidden autocomplete="off">
+        <div class="bootstrap-header">
+          <span class="badge badge-warning">FIRST RUN SETUP</span>
+        </div>
         <label for="setup-code">One-time setup code</label>
         <input id="setup-code" name="setupCode" type="password" autocomplete="off" required>
         <label for="setup-username">Administrator username</label>
@@ -31,62 +44,100 @@
         <label for="setup-password">Administrator password</label>
         <input id="setup-password" name="password" type="password" minlength="14" maxlength="128" autocomplete="new-password" required>
         <button class="button button-primary full-width" type="submit">Create administrator</button>
-        <p id="bootstrap-error" class="form-error" role="alert"></p>
+        <p id="bootstrap-error" class="form-error" role="alert" aria-live="polite"></p>
         <p class="fine-print">The setup code is printed once in the application terminal. Choose a unique password with at least 14 characters.</p>
       </form>
-      <p class="fine-print">Offline service administration only. No ECU, vehicle network, or OEM service connection.</p>
+
+      <p class="fine-print safety-banner">Administrative simulation only. No ECU, vehicle network, or OEM service connection.</p>
     </div>
   </section>
 
+  <!-- Main App Shell -->
   <div id="app-shell" class="app-shell" hidden>
-    <aside class="sidebar">
-      <a class="brand" href="#" data-view="dashboard">
-        <span class="brand-mark">T</span>
+    <aside class="sidebar" role="navigation" aria-label="Main navigation">
+      <a class="brand" href="#" data-view="dashboard" aria-label="Tufix CP Desk - Overview">
+        <span class="brand-mark" aria-hidden="true">T</span>
         <span><strong>Tufix</strong><small>CP Desk</small></span>
       </a>
+
       <p class="nav-label">WORKSPACE</p>
-      <nav id="navigation" aria-label="Main navigation">
-        <button class="nav-item active" data-view="dashboard"><span class="nav-icon">◫</span>Overview</button>
-        <button class="nav-item" data-view="vehicles"><span class="nav-icon">▣</span>Vehicles</button>
-        <button class="nav-item" data-view="modules"><span class="nav-icon">▤</span>Modules</button>
-        <button class="nav-item" data-view="work-orders"><span class="nav-icon">☷</span>Work orders</button>
-        <button class="nav-item" data-view="ownership"><span class="nav-icon">✓</span>Ownership review</button>
-        <button class="nav-item" data-view="team" hidden><span class="nav-icon">♙</span>Team accounts</button>
-        <button class="nav-item" data-view="simulator"><span class="nav-icon">⌁</span>Handshake simulator</button>
-        <button class="nav-item" data-view="audit"><span class="nav-icon">◷</span>Audit trail</button>
+      <nav id="navigation" aria-label="Workspace sections">
+        <button class="nav-item active" data-view="dashboard" aria-current="true"><span class="nav-icon" aria-hidden="true">◫</span>Overview</button>
+        <button class="nav-item" data-view="vehicles"><span class="nav-icon" aria-hidden="true">▣</span>Vehicles</button>
+        <button class="nav-item" data-view="modules"><span class="nav-icon" aria-hidden="true">▤</span>Modules</button>
+        <button class="nav-item" data-view="work-orders"><span class="nav-icon" aria-hidden="true">☷</span>Work orders</button>
+        <button class="nav-item" data-view="ownership"><span class="nav-icon" aria-hidden="true">✓</span>Ownership review</button>
+        <button class="nav-item" data-view="team" hidden><span class="nav-icon" aria-hidden="true">♙</span>Team accounts</button>
+        <button class="nav-item" data-view="referrals"><span class="nav-icon" aria-hidden="true">↗</span>Provider referrals</button>
+        <button class="nav-item" data-view="simulator"><span class="nav-icon" aria-hidden="true">⌁</span>Handshake simulator</button>
+        <button class="nav-item" data-view="audit"><span class="nav-icon" aria-hidden="true">◷</span>Audit trail</button>
       </nav>
+
       <div class="sidebar-bottom">
-        <div class="offline-card"><span class="status-dot"></span><span><strong>Offline mode</strong><small>Data stays on this device</small></span></div>
-        <button id="logout-button" class="nav-item logout-button"><span class="nav-icon">↪</span>Lock workspace</button>
+        <div class="offline-card" aria-label="Offline mode indicator">
+          <span class="status-dot" aria-hidden="true"></span>
+          <span><strong>Offline mode</strong><small>Data stays on this device</small></span>
+        </div>
+        <button id="logout-button" class="nav-item logout-button" aria-label="Lock workspace"><span class="nav-icon" aria-hidden="true">↪</span>Lock workspace</button>
       </div>
     </aside>
 
-    <main class="main-content">
-      <header class="topbar">
+    <main class="main-content" role="main">
+      <header class="topbar" role="banner">
         <div>
-          <p class="eyebrow">SERVICE WORKSPACE</p>
+          <p class="eyebrow safety-notice" aria-label="Safety boundary notice">SERVICE WORKSPACE — SIMULATION ONLY</p>
           <h1 id="page-title">Overview</h1>
         </div>
         <div class="topbar-right">
-          <span id="current-user" class="user-badge"></span>
-          <button id="change-password-button" class="button button-secondary button-small">Change password</button>
-          <span class="offline-badge"><span class="status-dot"></span>LOCAL ONLY</span>
-          <button id="create-button" class="button button-primary">＋ <span>New vehicle</span></button>
+          <span id="current-user" class="user-badge" aria-label="Current user"></span>
+          <button id="change-password-button" class="button button-secondary button-small" aria-label="Change password">Change password</button>
+          <span class="offline-badge" aria-label="Local only mode"><span class="status-dot" aria-hidden="true"></span>LOCAL ONLY</span>
+          <button id="create-button" class="button button-primary" aria-label="Create new record"><span aria-hidden="true">＋</span> <span>New vehicle</span></button>
         </div>
       </header>
-      <div id="notice" class="notice" role="status" hidden></div>
+
+      <div id="notice" class="notice" role="status" aria-live="polite" hidden></div>
+
       <section id="view-container" aria-live="polite"></section>
-      <footer class="footer-note">Use VIN and serial suffixes only. This workspace does not perform adaptation, unlocks, coding, or vehicle communication.</footer>
+
+      <footer class="footer-note" role="contentinfo">
+        Use VIN and serial suffixes only. This workspace does not perform adaptation, unlocks, coding, or vehicle communication.
+      </footer>
     </main>
   </div>
 
-  <dialog id="record-dialog" class="record-dialog">
+  <!-- Modal Dialog for Record Creation/Editing -->
+  <dialog id="record-dialog" class="record-dialog" role="dialog" aria-modal="true" aria-labelledby="dialog-title">
     <form id="record-form">
-      <div class="dialog-header"><div><p class="eyebrow">NEW RECORD</p><h2 id="dialog-title">Add record</h2></div><button class="icon-button" type="button" data-close-dialog aria-label="Close dialog">×</button></div>
+      <div class="dialog-header">
+        <div>
+          <p class="eyebrow">NEW RECORD</p>
+          <h2 id="dialog-title">Add record</h2>
+        </div>
+        <button class="icon-button" type="button" data-close-dialog aria-label="Close dialog">×</button>
+      </div>
       <div id="dialog-fields" class="dialog-fields"></div>
-      <div class="dialog-actions"><button class="button button-secondary" type="button" data-close-dialog>Cancel</button><button id="save-record" class="button button-primary" type="submit">Save record</button></div>
-      <p id="dialog-error" class="form-error" role="alert"></p>
+      <div class="dialog-actions">
+        <button class="button button-secondary" type="button" data-close-dialog>Cancel</button>
+        <button id="save-record" class="button button-primary" type="submit">Save record</button>
+      </div>
+      <p id="dialog-error" class="form-error" role="alert" aria-live="polite"></p>
     </form>
+  </dialog>
+
+  <!-- Confirmation Dialog -->
+  <dialog id="confirm-dialog" class="record-dialog" role="dialog" aria-modal="true" aria-labelledby="confirm-title">
+    <div class="dialog-header">
+      <div>
+        <p class="eyebrow">CONFIRM ACTION</p>
+        <h2 id="confirm-title">Confirm</h2>
+      </div>
+    </div>
+    <p id="confirm-message" class="confirm-message"></p>
+    <div class="dialog-actions">
+      <button class="button button-secondary" id="confirm-cancel">Cancel</button>
+      <button class="button button-primary button-warning" id="confirm-ok">Confirm</button>
+    </div>
   </dialog>
 </body>
 </html>

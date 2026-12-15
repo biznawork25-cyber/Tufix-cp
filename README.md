@@ -31,6 +31,12 @@ This is not a certified production identity-verification, compliance, or case-ma
 
 No third-party NuGet or JavaScript packages are required.
 
+## Install as a browser app
+
+The interface can be installed as a Progressive Web App (PWA) from a supported browser when served over HTTPS. Browsers treat `localhost` as a secure context for local development. Chromium-based browsers show an **Install app** button when installation is available; on iPhone or iPad, use the browser's **Add to Home Screen** option.
+
+This is an installable web app, not a native App Store or Play Store application. The app shell can load offline, but signing in and working with records still requires the server. API responses and session data are never cached by the service worker.
+
 ## Run locally
 
 From this directory:
@@ -42,6 +48,8 @@ dotnet run --no-launch-profile
 Open [http://localhost:5080](http://localhost:5080). On first run, copy the one-time administrator setup code printed in the terminal and create the initial administrator account. The code is valid only for that first setup. The administrator can then create individual technician and reviewer accounts; users should change their temporary password after signing in. Keep the terminal open while using the app.
 
 The app binds only to the loopback interface on port `5080`. Stop it with `Ctrl+C`.
+
+The local address makes PWA installation available for testing, but it does not publish the app to the internet or make it available to other devices.
 
 `dotnet run` requires the .NET 8 ASP.NET Core runtime. To create a self-contained executable that does not require that runtime to be preinstalled, publish for your platform and launch the generated app:
 

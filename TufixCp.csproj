@@ -5,6 +5,31 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <RootNamespace>TufixCp</RootNamespace>
+    <AssemblyName>TufixCp</AssemblyName>
+    <Version>1.0.0</Version>
+    <Authors>Tufix CP Desk</Authors>
+    <Description>Local service-administration web application for automotive component-replacement workflows and educational simulations</Description>
+    <Copyright>Copyright © 2024</Copyright>
+    <PublishSingleFile>true</PublishSingleFile>
+    <SelfContained>true</SelfContained>
+    <RuntimeIdentifiers>win-x64;linux-x64;osx-x64;osx-arm64</RuntimeIdentifiers>
+    <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
+    <EnableCompressionInSingleFile>true</EnableCompressionInSingleFile>
+    <DebugType>embedded</DebugType>
+    <DebugSymbols>false</DebugSymbols>
   </PropertyGroup>
+
+  <ItemGroup>
+    <Content Remove="wwwroot\**\*" />
+    <None Include="wwwroot\**\*" CopyToOutputDirectory="PreserveNewest" />
+    <!-- TufixCp.Domain (library) and TufixCp.Domain.Tests (xUnit) are separate projects;
+         do not glob-compile their sources into the web project. -->
+    <Compile Remove="TufixCp.Domain\**\*.cs" />
+    <Compile Remove="TufixCp.Domain.Tests\**\*.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="TufixCp.Domain\TufixCp.Domain.csproj" />
+  </ItemGroup>
 
 </Project>

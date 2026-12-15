@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RootNamespace>TufixCp.Domain</RootNamespace>
+    <AssemblyName>TufixCp.Domain</AssemblyName>
+    <Description>Zero-dependency core domain: component pairing, transactional lifecycle, latch management, offline service tokens, hardware-abstracted diagnostics</Description>
+  </PropertyGroup>
+
+</Project>
