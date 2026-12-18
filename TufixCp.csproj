@@ -29,6 +29,12 @@
   </ItemGroup>
 
   <ItemGroup>
+    <PackageReference Include="Swashbuckle.AspNetCore" Version="6.6.2" />
+    <!-- WithOpenApi() for minimal APIs; in-box only from .NET 9. -->
+    <PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="8.0.11" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="TufixCp.Domain\TufixCp.Domain.csproj" />
   </ItemGroup>
 

@@ -1,5 +1,6 @@
 using System.Security.Cryptography;
 using System.Text;
+using Microsoft.OpenApi.Models;
 using TufixCp.Endpoints;
 using TufixCp.Models;
 using TufixCp.Services;
@@ -15,7 +16,43 @@ builder.WebHost.ConfigureKestrel(options =>
     options.Limits.MaxRequestBodySize = 64 * 1024; // Small requests only; no file uploads
 });
 
+// ============================================================
+// OpenAPI: full metadata for /api/components/*, Swagger UI in Development.
+// The domain and CAN simulator are wired here via the VehicleSimulationService;
+// swapping FakeCanTransport for real CAN hardware means replacing that service's
+// transport wiring only — nothing in TufixCp.Domain changes.
+// ============================================================
+builder.Services.AddEndpointsApiExplorer();
+builder.Services.AddSwaggerGen(options =>
+{
+    options.SwaggerDoc("v1", new OpenApiInfo
+    {
+        Title = "Tufix CP — Component Protection API",
+        Version = "v1",
+        Description = "Local component-protection simulator: cryptographic pairing, the fail-safe " +
+                      "state machine, crash/tamper latch separation, and transactional NVRAM, " +
+                      "exercised through a simulated ECU on a fake CAN bus. " +
+                      "Sign in through /api/auth/login first — requests authenticate via the session cookie."
+    });
+    // Group by route area (/api/components, /api/auth, ...) so the UI reads by area.
+    options.TagActionsBy(api =>
+    {
+        var segments = (api.RelativePath ?? "other").Split('/');
+        return new[] { segments.Length > 1 ? segments[1] : segments[0] };
+    });
+});
+
 var app = builder.Build();
+
+if (app.Environment.IsDevelopment())
+{
+    app.UseSwagger();
+    app.UseSwaggerUI(options =>
+    {
+        options.SwaggerEndpoint("/swagger/v1/swagger.json", "Tufix CP API v1");
+        options.DocumentTitle = "Tufix CP API";
+    });
+}
 
 // ============================================================
 // Persistence: per-user application data folder
@@ -81,9 +118,20 @@ var dummyUser = User.Create("dummy-timing-user", "NotARealPassword-TimingOnly-12
 // ============================================================
 app.Use(async (context, next) =>
 {
-    context.Response.Headers.ContentSecurityPolicy =
-        "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; " +
-        "connect-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self'";
+    // Swagger UI (Development only) needs inline scripts/styles to bootstrap;
+    // the workspace itself stays on the strict policy.
+    if (context.Request.Path.StartsWithSegments("/swagger"))
+    {
+        context.Response.Headers.ContentSecurityPolicy =
+            "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; " +
+            "img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'none'";
+    }
+    else
+    {
+        context.Response.Headers.ContentSecurityPolicy =
+            "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; " +
+            "connect-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self'";
+    }
     context.Response.Headers.XContentTypeOptions = "nosniff";
     context.Response.Headers.XFrameOptions = "DENY";
     context.Response.Headers["Referrer-Policy"] = "no-referrer";

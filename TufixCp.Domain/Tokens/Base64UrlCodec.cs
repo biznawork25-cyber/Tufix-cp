@@ -15,8 +15,16 @@ internal static class Base64UrlCodec
     public static byte[] DecodeFromString(string encoded)
     {
         var padded = encoded.Replace('-', '+').Replace('_', '/');
-        var remainder = (3 - padded.Length % 3) % 3;
-        padded += remainder == 2 ? "==" : remainder == 1 ? "=" : "";
+        // Base64 padding brings the length to a multiple of 4: two '=' for remainder 2,
+        // one '=' for remainder 3, none for a multiple of 4.
+        // NOTE: the switch operand needs explicit parens — a bare `x % 4 switch {...}`
+        // parses as `x % (4 switch {...})` (int % string, CS0019).
+        padded += ((4 - padded.Length % 4) % 4) switch
+        {
+            2 => "==",
+            1 => "=",
+            _ => ""
+        };
         return Convert.FromBase64String(padded); // throws FormatException on bad input
     }
 }

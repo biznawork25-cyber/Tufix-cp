@@ -193,7 +193,11 @@ public class TransactionRollbackTests
             var fresh = new FileStateJournal(directory, component.ComponentId);
             var recovered = ComponentOperationExecutor.Recover(fresh);
             Assert.NotNull(recovered);
-            Assert.Equal(component, recovered);
+            // JSON round-trips IReadOnlyList as List, so compare by value, not record equality.
+            Assert.Equal(component.ComponentId, recovered!.ComponentId);
+            Assert.Equal(component.State, recovered.State);
+            Assert.Equal(component.PairingCertificateSerial, recovered.PairingCertificateSerial);
+            Assert.Equal(component.Configuration, recovered.Configuration);
             Assert.Null(fresh.TryGetPendingBackup());
         }
         finally
@@ -212,6 +216,7 @@ public class TransactionRollbackTests
             var component = Component();
             var journal = new FileStateJournal(directory, component.ComponentId);
             var tx = ComponentTransaction.Begin(component, journal);
+            tx.Stage(component.WithPairingCertificateSerial("CERT-42"));
             tx.Commit();
             Assert.Null(journal.TryGetPendingBackup());
             Assert.False(File.Exists(journal.FilePath));

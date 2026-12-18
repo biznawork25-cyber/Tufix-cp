@@ -49,7 +49,8 @@ public sealed class VehicleSimulationService : IDisposable
         SimulatedEcu Ecu,
         FakeCanTransport TesterEndpoint,
         UdsClient Client,
-        PairingService Pairing);
+        PairingService Pairing,
+        FileStateJournal Journal);
 
     public sealed record ComponentStatus(
         string ComponentId,
@@ -62,6 +63,15 @@ public sealed class VehicleSimulationService : IDisposable
         int ConsecutiveTamperAttempts,
         DateTimeOffset CreatedAtUtc,
         DateTimeOffset LastTransitionAtUtc);
+
+    public sealed record JournalInspection(
+        string ComponentId,
+        bool PendingTransaction,
+        string? TransactionId,
+        string? Reason,
+        DateTimeOffset? CreatedAtUtc,
+        string? SnapshotState,
+        string? SnapshotCertificateSerial);
 
     // ── Lifecycle ─────────────────────────────────────────────────────────────────
 
@@ -78,6 +88,7 @@ public sealed class VehicleSimulationService : IDisposable
 
             var journal = new FileStateJournal(_journalDirectory, componentId);
             var (tester, ecuSide) = FakeCanBus.CreateLink();
+            tester.Open(); // tester side on-bus; the ECU side opens itself in Start()
             var ecu = SimulatedEcu.Create(componentId, vin, hardwareUid, ecuSide, journal, RequestCanId, ResponseCanId);
             ecu.Start();
 
@@ -87,7 +98,7 @@ public sealed class VehicleSimulationService : IDisposable
                 [hardwareUid] = Convert.ToBase64String(ecu.ComponentPublicKeySpki)
             });
 
-            var simulation = new Simulation(componentId, vin, hardwareUid, ecu, tester, client, pairing);
+            var simulation = new Simulation(componentId, vin, hardwareUid, ecu, tester, client, pairing, journal);
             _simulations.Add(componentId, simulation);
             return simulation;
         }
@@ -110,6 +121,33 @@ public sealed class VehicleSimulationService : IDisposable
         lock (_gate)
             return Require(componentId);
     }
+
+    // ── Inspection: transaction journal & UDS session ─────────────────────────────
+
+    /// <summary>
+    /// Inspects the persistent pre-write journal. A pending backup means a transaction
+    /// was begun but never committed — either in flight right now, or interrupted by a
+    /// simulated "power loss" (it would be restored on the next ECU boot).
+    /// </summary>
+    public JournalInspection InspectJournal(string componentId)
+    {
+        var sim = Get(componentId);
+        var backup = sim.Journal.TryGetPendingBackup();
+        return backup is null
+            ? new JournalInspection(componentId, PendingTransaction: false, null, null, null, null, null)
+            : new JournalInspection(
+                componentId,
+                PendingTransaction: true,
+                backup.TransactionId,
+                backup.Reason,
+                backup.CreatedAtUtc,
+                backup.Snapshot.State.ToString(),
+                backup.Snapshot.PairingCertificateSerial);
+    }
+
+    /// <summary>Read-only snapshot of the ECU's UDS diagnostic-session state.</summary>
+    public SimulatedEcu.UdsSessionSnapshot InspectUdsSession(string componentId) =>
+        Get(componentId).Ecu.GetUdsSessionSnapshot();
 
     // ── Pairing (full cryptographic challenge-response) ───────────────────────────
 
@@ -179,6 +217,19 @@ public sealed class VehicleSimulationService : IDisposable
         var sim = Get(componentId);
         var token = IssueToken(actorRole, sim.Vin, ServiceOperation.ExitServiceMode);
         sim.Ecu.ExitServiceMode(token);
+        return GetStatus(componentId);
+    }
+
+    // ── Rollback recovery ─────────────────────────────────────────────────────────
+
+    /// <summary>
+    /// Restores the pending pre-operation snapshot into the live ECU (the same path
+    /// boot-time recovery takes after a power loss). No-op when nothing is pending.
+    /// </summary>
+    public ComponentStatus RecoverPendingOperation(string componentId)
+    {
+        var sim = Get(componentId);
+        sim.Ecu.RecoverPendingOperation();
         return GetStatus(componentId);
     }
 

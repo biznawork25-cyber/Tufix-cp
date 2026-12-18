@@ -143,15 +143,10 @@ public sealed class FakeCanTransport : ICanTransport
         var deadline = DateTimeOffset.UtcNow + timeout;
         while (true)
         {
-            cancellationToken.ThrowIfCancellationRequested();
-
-            lock (_gate)
-            {
-                if (_busOff)
-                {
-                    if (DateTimeOffset.UtcNow >= deadline) return null;
-                }
-            }
+            // Deadline first: a read that expires returns null (never throws for an
+            // empty bus), even if the caller's linked timeout token fired first.
+            if (DateTimeOffset.UtcNow >= deadline)
+                return null;
 
             if (!_busOff)
             {
@@ -167,10 +162,15 @@ public sealed class FakeCanTransport : ICanTransport
                     : null; // corrupted frame: controller discards it silently
             }
 
-            if (DateTimeOffset.UtcNow >= deadline)
-                return null;
-
-            await Task.Delay(_wire.PollInterval, cancellationToken);
+            try
+            {
+                await Task.Delay(_wire.PollInterval, cancellationToken);
+            }
+            catch (OperationCanceledException) when (DateTimeOffset.UtcNow >= deadline)
+            {
+                return null; // the timeout token fired — degrade to a clean null
+            }
+            // Cancellation of the caller's own token still propagates.
         }
     }
 

@@ -69,6 +69,31 @@ public sealed class SimulatedEcu : IDisposable
     /// <summary>Public key (SubjectPublicKeyInfo) to register with the gateway's pairing service.</summary>
     public byte[] ComponentPublicKeySpki => _componentKey.ExportSubjectPublicKeyInfo();
 
+    /// <summary>Read-only view of the UDS diagnostic-session state (for dashboards and tests).</summary>
+    public sealed record UdsSessionSnapshot(bool ExtendedSession, bool SecurityUnlocked, int ConsecutiveSecurityFailures);
+
+    /// <summary>Thread-safe snapshot of the current UDS session/security state. Inspection only.</summary>
+    public UdsSessionSnapshot GetUdsSessionSnapshot()
+    {
+        lock (_gate) return new UdsSessionSnapshot(_extendedSession, _securityUnlocked, _securityFailures);
+    }
+
+    /// <summary>
+    /// Replays boot-time recovery against the live ECU: if the journal holds a backup
+    /// from an interrupted operation, restores the pre-operation snapshot now. Returns
+    /// the restored state, or null when nothing was pending.
+    /// </summary>
+    public VehicleComponent? RecoverPendingOperation()
+    {
+        lock (_gate)
+        {
+            if (_journal.TryGetPendingBackup() is null)
+                return null;
+            _component = ComponentOperationExecutor.Recover(_journal)!;
+            return _component;
+        }
+    }
+
     /// <summary>Signs the pairing challenge exactly as a real component's secure element would.</summary>
     public byte[] SignPairingChallenge(PairingChallenge challenge) =>
         _componentKey.SignData(

@@ -33,6 +33,7 @@ public class SimulatedEcuEndToEndTests : IDisposable
         _journalDirectory = Path.Combine(Path.GetTempPath(), "tufix-tests", Guid.NewGuid().ToString("N"));
         var link = FakeCanBus.CreateLink();
         _tester = link.EndpointA;
+        _tester.Open(); // the tester side must be on-bus before the UDS client can transmit
         _journal = new FileStateJournal(_journalDirectory, "COMP-E2E");
         _ecu = SimulatedEcu.Create("COMP-E2E", Vin, HardwareUid, link.EndpointB, _journal,
             unlockCodeValidator: SimulatedEcuEndToEndTests.UnlockCodeValidator);
