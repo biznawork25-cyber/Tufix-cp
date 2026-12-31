@@ -4,6 +4,21 @@
 
 > **Safety boundary (from the project README):** Tufix CP Desk binds to loopback only and is **not** designed to be exposed to a LAN, reverse proxy, or the public internet. Do **not** open port 5080 beyond `127.0.0.1`, do not port-forward it, and do not put it behind a public reverse proxy. It is a simulation/workflow tool, not a production service.
 
+### Component Protection context (homelab)
+
+Tufix CP Desk simulates **Component Protection (CP)** concepts at the workflow level.
+CP is a factory anti-theft system that cryptographically locks electronic control
+modules to a specific vehicle's VIN and central gateway. The homelab instance models
+the *record-keeping and staging* side of legitimate component replacement — vehicle and
+module inventory, staged work orders, compatibility assessment, ownership review,
+independent referral approval, provider-referral recording, closure, and an attributable
+audit trail.
+
+On this Linux PC the simulator compares local record IDs only. It does not connect to
+any vehicle bus, gateway, or OEM server, does not implement a production cryptographic
+protocol, and stores no anti-theft keys or OEM credentials. See
+`docs/COMPONENT_PROTECTION_REFERENCE.md` for the full CP technical reference.
+
 ---
 
 ## 1. Prerequisites

@@ -26,6 +26,22 @@ security boundaries, data locations, backup, upgrade, and removal.
 > The local JSON data file is not encrypted. Protect the operating-system account and
 > device that hold it.
 
+### Component Protection context (Linux deployment)
+
+Tufix CP Desk simulates **Component Protection (CP)** concepts at the workflow level.
+CP is a factory anti-theft system that cryptographically locks electronic control
+modules to a specific vehicle's VIN and central gateway (pioneered by the Volkswagen
+Group and used by manufacturers such as Mercedes-Benz). The Linux build of Tufix CP
+Desk models the *record-keeping and staging* side of legitimate component replacement
+— vehicle/module inventory, compatibility assessment, ownership review, independent
+referral approval, provider-referral recording, closure, and an attributable audit
+trail.
+
+On Linux, the simulator compares local record IDs only. It does not connect to any
+vehicle bus, gateway, or OEM server, does not implement a production cryptographic
+protocol, and stores no anti-theft keys or OEM credentials. See
+`docs/COMPONENT_PROTECTION_REFERENCE.md` for the full CP technical reference.
+
 ---
 
 ## 2. Supported platforms
