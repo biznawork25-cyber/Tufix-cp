@@ -1,15 +1,15 @@
 <Project Sdk="Microsoft.NET.Sdk.Web">
 
   <PropertyGroup>
-    <TargetFramework>net8.0</TargetFramework>
+    <TargetFramework>net9.0</TargetFramework>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <RootNamespace>TufixCp</RootNamespace>
     <AssemblyName>TufixCp</AssemblyName>
-    <Version>1.0.0</Version>
+    <Version>2.0.0</Version>
     <Authors>Tufix CP Desk</Authors>
-    <Description>Local service-administration web application for automotive component-replacement workflows and educational simulations</Description>
-    <Copyright>Copyright © 2024</Copyright>
+    <Description>Futuristic automotive component-protection system: real-time diagnostics, cyberpunk dashboard, CQRS/event-sourced architecture, gRPC &amp; SignalR</Description>
+    <Copyright>Copyright © 2026</Copyright>
     <PublishSingleFile>true</PublishSingleFile>
     <SelfContained>true</SelfContained>
     <RuntimeIdentifiers>win-x64;linux-x64;osx-x64;osx-arm64</RuntimeIdentifiers>
@@ -17,21 +17,65 @@
     <EnableCompressionInSingleFile>true</EnableCompressionInSingleFile>
     <DebugType>embedded</DebugType>
     <DebugSymbols>false</DebugSymbols>
+    <!-- .NET 9 / C# 13 features -->
+    <LangVersion>preview</LangVersion>
+    <EnablePreviewFeatures>true</EnablePreviewFeatures>
+    <!-- Native AOT readiness -->
+    <PublishAot>false</PublishAot>
+    <StripSymbols>true</StripSymbols>
+    <InvariantGlobalization>true</InvariantGlobalization>
   </PropertyGroup>
 
   <ItemGroup>
     <Content Remove="wwwroot\**\*" />
     <None Include="wwwroot\**\*" CopyToOutputDirectory="PreserveNewest" />
-    <!-- TufixCp.Domain (library) and TufixCp.Domain.Tests (xUnit) are separate projects;
-         do not glob-compile their sources into the web project. -->
     <Compile Remove="TufixCp.Domain\**\*.cs" />
     <Compile Remove="TufixCp.Domain.Tests\**\*.cs" />
   </ItemGroup>
 
   <ItemGroup>
-    <PackageReference Include="Swashbuckle.AspNetCore" Version="6.6.2" />
-    <!-- WithOpenApi() for minimal APIs; in-box only from .NET 9. -->
-    <PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="8.0.11" />
+    <!-- Core: Minimal APIs, OpenAPI (in-box .NET 9), SignalR, gRPC -->
+    <PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="9.0.0" />
+    <PackageReference Include="Microsoft.AspNetCore.SignalR" Version="1.2.0" />
+    <PackageReference Include="Grpc.AspNetCore" Version="2.67.0" />
+    <PackageReference Include="Grpc.AspNetCore.Web" Version="2.67.0" />
+
+    <!-- CQRS / MediatR -->
+    <PackageReference Include="MediatR" Version="12.4.1" />
+
+    <!-- Event Store / Event Sourcing -->
+    <PackageReference Include="EventStore.Client.Grpc.Streams" Version="23.3.9" />
+
+    <!-- Observability: OpenTelemetry, Serilog -->
+    <PackageReference Include="OpenTelemetry.Extensions.Hosting" Version="1.10.0" />
+    <PackageReference Include="OpenTelemetry.Instrumentation.AspNetCore" Version="1.10.0" />
+    <PackageReference Include="OpenTelemetry.Instrumentation.Http" Version="1.10.0" />
+    <PackageReference Include="OpenTelemetry.Instrumentation.GrpcNetClient" Version="1.11.0-beta.1" />
+    <PackageReference Include="OpenTelemetry.Exporter.OpenTelemetryProtocol" Version="1.15.3" />
+    <PackageReference Include="OpenTelemetry.Exporter.Console" Version="1.10.0" />
+    <PackageReference Include="Serilog.AspNetCore" Version="8.0.3" />
+    <PackageReference Include="Serilog.Sinks.Console" Version="6.0.0" />
+    <PackageReference Include="Serilog.Sinks.Seq" Version="9.0.0" />
+    <PackageReference Include="Serilog.Enrichers.Environment" Version="3.0.1" />
+    <PackageReference Include="Serilog.Enrichers.Process" Version="3.0.1-dev-02525" />
+    <PackageReference Include="Serilog.Enrichers.Thread" Version="4.0.0" />
+
+    <!-- Resilience: Polly -->
+    <PackageReference Include="Microsoft.Extensions.Http.Resilience" Version="9.0.0" />
+    <PackageReference Include="Polly.Extensions.Http" Version="3.0.0" />
+
+    <!-- Health Checks -->
+    <PackageReference Include="AspNetCore.HealthChecks.UI.Client" Version="9.0.0" />
+    <PackageReference Include="AspNetCore.HealthChecks.EventStore" Version="9.0.0" />
+
+    <!-- Validation -->
+    <PackageReference Include="FluentValidation.AspNetCore" Version="11.3.0" />
+    <PackageReference Include="FluentValidation.DependencyInjectionExtensions" Version="11.11.0" />
+
+    <!-- API Documentation (Swagger UI for development) -->
+    <PackageReference Include="Swashbuckle.AspNetCore" Version="7.2.0" />
+
+    <!-- Compression -->
   </ItemGroup>
 
   <ItemGroup>

@@ -3,105 +3,219 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#0f172a">
+  <meta name="theme-color" content="#0a0f1a">
   <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <link rel="manifest" href="/manifest.webmanifest">
   <link rel="icon" type="image/svg+xml" href="/icon.svg">
   <link rel="apple-touch-icon" href="/icon-192.png">
-  <title>Tufix CP Desk</title>
+  <title>TUFIX CP DESK — NEURAL INTERFACE</title>
   <link rel="stylesheet" href="/styles.css">
   <script type="module" src="/app.js"></script>
 </head>
 <body>
+  <!-- Ambient background effects -->
+  <div id="ambient-bg" class="ambient-bg" aria-hidden="true">
+    <canvas id="grid-canvas"></canvas>
+    <div class="scanlines"></div>
+    <div class="vignette"></div>
+    <div class="noise-overlay"></div>
+  </div>
+
   <!-- Login Screen -->
-  <section id="login-screen" class="login-screen" role="main">
+  <section id="login-screen" class="login-screen" role="main" aria-label="Authentication required">
     <div class="login-card">
-      <div class="brand-mark" aria-hidden="true">T</div>
-      <p class="eyebrow">LOCAL WORKSPACE</p>
-      <h1>Component Protection Desk</h1>
-      <p id="login-description" class="muted">Sign in with your technician account.</p>
+      <div class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect width="48" height="48" rx="8" fill="url(#grad)"/>
+          <path d="M14 24L22 32L34 16" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <p class="eyebrow">NEURAL LINK ESTABLISHED</p>
+      <h1>TUFIX <span class="accent">CP DESK</span></h1>
+      <p class="subtitle">Component Protection Neural Interface v2.0</p>
 
       <!-- Login Form -->
-      <form id="login-form" autocomplete="on">
-        <label for="login-username">Username</label>
-        <input id="login-username" name="username" autocomplete="username" required>
-        <label for="login-password">Password</label>
-        <input id="login-password" name="password" type="password" autocomplete="current-password" required>
-        <button class="button button-primary full-width" type="submit">Sign in</button>
+      <form id="login-form" autocomplete="on" novalidate>
+        <div class="field-group">
+          <label for="login-username" class="field-label">
+            <span>USERNAME</span>
+            <span class="field-hint">TECHNICIAN ID</span>
+          </label>
+          <div class="input-wrapper">
+            <input id="login-username" name="username" type="text" autocomplete="username" required aria-describedby="username-hint">
+            <span class="input-border"></span>
+          </div>
+        </div>
+        <div class="field-group">
+          <label for="login-password" class="field-label">
+            <span>PASSCODE</span>
+            <span class="field-hint">ENCRYPTED</span>
+          </label>
+          <div class="input-wrapper">
+            <input id="login-password" name="password" type="password" autocomplete="current-password" required aria-describedby="password-hint">
+            <span class="input-border"></span>
+            <button type="button" class="toggle-visibility" aria-label="Toggle password visibility">
+              <svg class="eye-open" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+              <svg class="eye-closed" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
+            </button>
+          </div>
+        </div>
+        <button class="button button-primary full-width" type="submit">
+          <span class="btn-text">INITIALIZE SESSION</span>
+          <span class="btn-loader" hidden>
+            <svg class="spinner" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10" stroke-opacity="0.25"/><path d="M12 2a10 10 0 0 1 10 10" stroke-linecap="round"/></svg>
+            <span>SYNCHRONIZING...</span>
+          </span>
+        </button>
         <p id="login-error" class="form-error" role="alert" aria-live="polite"></p>
       </form>
 
       <!-- First-Run Bootstrap Form -->
-      <form id="bootstrap-form" hidden autocomplete="off">
+      <form id="bootstrap-form" hidden autocomplete="off" novalidate>
         <div class="bootstrap-header">
-          <span class="badge badge-warning">FIRST RUN SETUP</span>
+          <span class="badge badge-warning">FIRST RUN INITIALIZATION</span>
         </div>
-        <label for="setup-code">One-time setup code</label>
-        <input id="setup-code" name="setupCode" type="password" autocomplete="off" required>
-        <label for="setup-username">Administrator username</label>
-        <input id="setup-username" name="username" minlength="3" maxlength="32" autocomplete="username" required>
-        <label for="setup-password">Administrator password</label>
-        <input id="setup-password" name="password" type="password" minlength="14" maxlength="128" autocomplete="new-password" required>
-        <button class="button button-primary full-width" type="submit">Create administrator</button>
+        <div class="field-group">
+          <label for="setup-code" class="field-label"><span>SETUP TOKEN</span><span class="field-hint">ONE-TIME USE</span></label>
+          <div class="input-wrapper"><input id="setup-code" name="setupCode" type="password" autocomplete="off" required><span class="input-border"></span></div>
+        </div>
+        <div class="field-group">
+          <label for="setup-username" class="field-label"><span>ADMIN IDENTITY</span><span class="field-hint">3-32 CHARACTERS</span></label>
+          <div class="input-wrapper"><input id="setup-username" name="username" minlength="3" maxlength="32" autocomplete="username" required><span class="input-border"></span></div>
+        </div>
+        <div class="field-group">
+          <label for="setup-password" class="field-label"><span>ADMIN PASSCODE</span><span class="field-hint">MIN 14 CHARACTERS</span></label>
+          <div class="input-wrapper"><input id="setup-password" name="password" type="password" minlength="14" maxlength="128" autocomplete="new-password" required><span class="input-border"></span></div>
+        </div>
+        <button class="button button-primary full-width" type="submit"><span class="btn-text">CREATE ADMINISTRATOR</span></button>
         <p id="bootstrap-error" class="form-error" role="alert" aria-live="polite"></p>
-        <p class="fine-print">The setup code is printed once in the application terminal. Choose a unique password with at least 14 characters.</p>
+        <p class="fine-print">Setup token displayed once in terminal. Choose a high-entropy passcode (≥14 chars).</p>
       </form>
 
-      <p class="fine-print safety-banner">Administrative simulation only. No ECU, vehicle network, or OEM service connection.</p>
+      <p class="fine-print safety-banner">⚠ SIMULATION MODE — NO PHYSICAL ECU / VEHICLE NETWORK / OEM LINK</p>
     </div>
   </section>
 
   <!-- Main App Shell -->
   <div id="app-shell" class="app-shell" hidden>
-    <aside class="sidebar" role="navigation" aria-label="Main navigation">
-      <a class="brand" href="#" data-view="dashboard" aria-label="Tufix CP Desk - Overview">
-        <span class="brand-mark" aria-hidden="true">T</span>
-        <span><strong>Tufix</strong><small>CP Desk</small></span>
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar" role="navigation" aria-label="Neural interface navigation">
+      <a class="brand" href="#" data-view="dashboard" aria-label="Tufix CP Desk - Neural Interface">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect width="48" height="48" rx="8" fill="url(#grad)"/>
+            <path d="M14 24L22 32L34 16" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </span>
+        <span><strong>TUFIX</strong><small>CP DESK</small></span>
       </a>
 
-      <p class="nav-label">WORKSPACE</p>
+      <div class="connection-status" aria-live="polite">
+        <span class="status-indicator" data-status="connecting">
+          <span class="status-dot"></span>
+          <span class="status-text">LINK ESTABLISHING...</span>
+        </span>
+        <span class="latency-display">RTT: <span id="rtt-value">--</span>ms</span>
+      </div>
+
+      <p class="nav-label">NEURAL MODULES</p>
       <nav id="navigation" aria-label="Workspace sections">
-        <button class="nav-item active" data-view="dashboard" aria-current="true"><span class="nav-icon" aria-hidden="true">◫</span>Overview</button>
-        <button class="nav-item" data-view="vehicles"><span class="nav-icon" aria-hidden="true">▣</span>Vehicles</button>
-        <button class="nav-item" data-view="modules"><span class="nav-icon" aria-hidden="true">▤</span>Modules</button>
-        <button class="nav-item" data-view="work-orders"><span class="nav-icon" aria-hidden="true">☷</span>Work orders</button>
-        <button class="nav-item" data-view="ownership"><span class="nav-icon" aria-hidden="true">✓</span>Ownership review</button>
-        <button class="nav-item" data-view="team" hidden><span class="nav-icon" aria-hidden="true">♙</span>Team accounts</button>
-        <button class="nav-item" data-view="referrals"><span class="nav-icon" aria-hidden="true">↗</span>Provider referrals</button>
-        <button class="nav-item" data-view="simulator"><span class="nav-icon" aria-hidden="true">⌁</span>Handshake simulator</button>
-        <button class="nav-item" data-view="audit"><span class="nav-icon" aria-hidden="true">◷</span>Audit trail</button>
+        <button class="nav-item active" data-view="dashboard" aria-current="true">
+          <span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg></span>
+          <span>DASHBOARD</span>
+          <span class="nav-badge" id="dashboard-badge" hidden>3</span>
+        </button>
+        <button class="nav-item" data-view="components">
+          <span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 17h8M12 17v-4"/></svg></span>
+          <span>COMPONENTS</span>
+        </button>
+        <button class="nav-item" data-view="diagnostics">
+          <span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg></span>
+          <span>DIAGNOSTICS</span>
+        </button>
+        <button class="nav-item" data-view="journal">
+          <span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><line x1="10" y1="9" x2="8" y2="9"/></svg></span>
+          <span>JOURNAL</span>
+        </button>
+        <button class="nav-item" data-view="uds">
+          <span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v-4M12 7v-4"/></svg></span>
+          <span>UDS SESSIONS</span>
+        </button>
+        <button class="nav-item" data-view="dtcs">
+          <span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg></span>
+          <span>DTC REGISTRY</span>
+        </button>
+        <button class="nav-item" data-view="simulator">
+          <span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg></span>
+          <span>FAULT INJECTOR</span>
+        </button>
+        <button class="nav-item" data-view="audit">
+          <span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg></span>
+          <span>AUDIT TRAIL</span>
+        </button>
       </nav>
 
       <div class="sidebar-bottom">
-        <div class="offline-card" aria-label="Offline mode indicator">
-          <span class="status-dot" aria-hidden="true"></span>
-          <span><strong>Offline mode</strong><small>Data stays on this device</small></span>
+        <div class="system-info">
+          <div class="info-row"><span class="info-label">VERSION</span><span class="info-value" id="version-display">2.0.0</span></div>
+          <div class="info-row"><span class="info-label">UPTIME</span><span class="info-value" id="uptime-display">00:00:00</span></div>
+          <div class="info-row"><span class="info-label">MODE</span><span class="info-value mode-badge">SIMULATION</span></div>
         </div>
-        <button id="logout-button" class="nav-item logout-button" aria-label="Lock workspace"><span class="nav-icon" aria-hidden="true">↪</span>Lock workspace</button>
+        <button id="logout-button" class="nav-item logout-button" aria-label="Terminate neural link">
+          <span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg></span>
+          <span>TERMINATE LINK</span>
+        </button>
       </div>
     </aside>
 
+    <!-- Main Content Area -->
     <main class="main-content" role="main">
       <header class="topbar" role="banner">
-        <div>
-          <p class="eyebrow safety-notice" aria-label="Safety boundary notice">SERVICE WORKSPACE — SIMULATION ONLY</p>
-          <h1 id="page-title">Overview</h1>
+        <div class="topbar-left">
+          <p class="eyebrow safety-notice" aria-label="Safety boundary notice">⚠ SERVICE WORKSPACE — SIMULATION ONLY — NO PHYSICAL HARDWARE CONTROL</p>
+          <h1 id="page-title">NEURAL DASHBOARD</h1>
+        </div>
+        <div class="topbar-center">
+          <div class="search-command" id="command-palette-trigger" aria-label="Open command palette (Ctrl+K)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <span>COMMAND PALETTE</span>
+            <kbd>⌘K</kbd>
+          </div>
         </div>
         <div class="topbar-right">
+          <div class="live-indicator" aria-live="polite">
+            <span class="live-dot"></span>
+            <span>LIVE</span>
+          </div>
           <span id="current-user" class="user-badge" aria-label="Current user"></span>
-          <button id="change-password-button" class="button button-secondary button-small" aria-label="Change password">Change password</button>
-          <span class="offline-badge" aria-label="Local only mode"><span class="status-dot" aria-hidden="true"></span>LOCAL ONLY</span>
-          <button id="create-button" class="button button-primary" aria-label="Create new record"><span aria-hidden="true">＋</span> <span>New vehicle</span></button>
+          <button id="change-password-button" class="button button-secondary button-small" aria-label="Rotate credentials">ROTATE CREDENTIALS</button>
+          <span class="offline-badge" aria-label="Local only mode"><span class="status-dot"></span>LOCAL ONLY</span>
         </div>
       </header>
 
       <div id="notice" class="notice" role="status" aria-live="polite" hidden></div>
 
+      <!-- Command Palette Overlay -->
+      <div id="command-palette" class="command-palette" hidden role="dialog" aria-modal="true" aria-label="Command palette">
+        <div class="palette-backdrop"></div>
+        <div class="palette-window">
+          <div class="palette-header">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input type="text" id="palette-input" placeholder="Type a command..." autocomplete="off" spellcheck="false" aria-label="Command input">
+            <kbd>ESC</kbd>
+          </div>
+          <div class="palette-results" id="palette-results" role="listbox"></div>
+          <div class="palette-footer">
+            <span class="palette-hint">↑↓ Navigate • ⏎ Execute • ESC Close</span>
+          </div>
+        </div>
+      </div>
+
       <section id="view-container" aria-live="polite"></section>
 
       <footer class="footer-note" role="contentinfo">
-        Use VIN and serial suffixes only. This workspace does not perform adaptation, unlocks, coding, or vehicle communication.
+        VIN and serial suffixes only. No adaptation, unlocks, coding, or vehicle communication performed.
       </footer>
     </main>
   </div>
@@ -112,14 +226,16 @@
       <div class="dialog-header">
         <div>
           <p class="eyebrow">NEW RECORD</p>
-          <h2 id="dialog-title">Add record</h2>
+          <h2 id="dialog-title">Initialize Record</h2>
         </div>
-        <button class="icon-button" type="button" data-close-dialog aria-label="Close dialog">×</button>
+        <button class="icon-button" type="button" data-close-dialog aria-label="Close dialog">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
       </div>
       <div id="dialog-fields" class="dialog-fields"></div>
       <div class="dialog-actions">
-        <button class="button button-secondary" type="button" data-close-dialog>Cancel</button>
-        <button id="save-record" class="button button-primary" type="submit">Save record</button>
+        <button class="button button-secondary" type="button" data-close-dialog>ABORT</button>
+        <button id="save-record" class="button button-primary" type="submit"><span class="btn-text">COMMIT</span></button>
       </div>
       <p id="dialog-error" class="form-error" role="alert" aria-live="polite"></p>
     </form>
@@ -135,9 +251,17 @@
     </div>
     <p id="confirm-message" class="confirm-message"></p>
     <div class="dialog-actions">
-      <button class="button button-secondary" id="confirm-cancel">Cancel</button>
-      <button class="button button-primary button-warning" id="confirm-ok">Confirm</button>
+      <button class="button button-secondary" id="confirm-cancel">ABORT</button>
+      <button class="button button-primary button-warning" id="confirm-ok">EXECUTE</button>
     </div>
   </dialog>
+
+  <!-- Toast Container -->
+  <div id="toast-container" class="toast-container" aria-live="polite" aria-label="Notifications"></div>
+
+  <!-- Audio context for UI sounds -->
+  <audio id="ui-sounds" preload="auto">
+    <source src="data:audio/wav;base64,UklGRigAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQQAAA==" type="audio/wav">
+  </audio>
 </body>
 </html>
