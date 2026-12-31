@@ -149,9 +149,7 @@ public static class WorkflowEngine
     {
         return targetStatus switch
         {
-            WorkOrderStatus.PendingOwnership => order.CompatibilityPassed == true
-                ? (true, null)
-                : (false, "Compatibility must be confirmed before submitting ownership evidence."),
+            WorkOrderStatus.PendingOwnership => (true, null),
 
             WorkOrderStatus.PendingOwnershipReview => evidence is not null && evidence.PhysicalInspection &&
                 evidence.AuthorizationFormSigned && evidence.IdVerifiedInPerson &&

@@ -1,5 +1,8 @@
+using System.Security.Claims;
 using System.Security.Cryptography;
 using System.Text;
+using Microsoft.AspNetCore.Authentication;
+using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.OpenApi.Models;
 using TufixCp.Endpoints;
 using TufixCp.Models;
@@ -41,6 +44,32 @@ builder.Services.AddSwaggerGen(options =>
         return new[] { segments.Length > 1 ? segments[1] : segments[0] };
     });
 });
+
+    // Required by app.UseAuthorization() below (endpoints using
+    // [RequireAuthorization()], e.g. /api/vehicles, /api/modules,
+    // /api/work-orders). Registers IAuthorizationPolicyProvider,
+    // IAuthorizationHandlerProvider, etc.
+    builder.Services.AddAuthorization();
+
+    // IAuthenticationService is also required by the authorization middleware
+    // (its challenge/forbid handlers resolve it). Tufix CP Desk authenticates via
+    // its own session-cookie middleware (which sets context.User below); this
+    // registration only supplies the authentication services so challenge/forbid
+    // returns a status code instead of throwing. UseAuthentication is deliberately
+    // NOT added to the pipeline — session validation is handled by the app's own
+    // middleware above, and that middleware is the single source of auth truth.
+    builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
+        .AddCookie(options =>
+        {
+            options.Cookie.Name = "tufix-session";
+            options.Events = new CookieAuthenticationEvents
+            {
+                // Local loopback API — never redirect; return status codes.
+                OnRedirectToLogin = ctx => { ctx.Response.StatusCode = StatusCodes.Status401Unauthorized; return Task.CompletedTask; },
+                OnRedirectToAccessDenied = ctx => { ctx.Response.StatusCode = StatusCodes.Status403Forbidden; return Task.CompletedTask; },
+                OnRedirectToReturnUrl = ctx => { ctx.Response.StatusCode = StatusCodes.Status401Unauthorized; return Task.CompletedTask; },
+            };
+        });
 
 var app = builder.Build();
 
@@ -185,6 +214,16 @@ app.Use(async (context, next) =>
             }
 
             context.Items["user"] = user;
+
+            // Establish the authenticated principal so [RequireAuthorization()]
+            // endpoints (vehicles, modules, work orders, ...) authorize via
+            // context.User instead of only context.Items["user"].
+            context.User = new ClaimsPrincipal(new ClaimsIdentity(new[]
+            {
+                new Claim(ClaimTypes.NameIdentifier, user.Id),
+                new Claim(ClaimTypes.Name, user.Username),
+                new Claim(ClaimTypes.Role, user.Role.ToString()),
+            }, "TufixSession"));
         }
     }
 
@@ -193,6 +232,12 @@ app.Use(async (context, next) =>
 
 app.UseDefaultFiles();
 app.UseStaticFiles();
+
+// Required for endpoints that use [RequireAuthorization()] (e.g.
+// /api/vehicles, /api/modules, /api/work-orders). The custom security
+// middleware above authenticates via the tufix-session cookie and sets
+// context.Items["user"]; UseAuthorization enforces the endpoint policies.
+app.UseAuthorization();
 
 // ============================================================
 // Endpoint mapping

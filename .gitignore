@@ -3,3 +3,5 @@ obj/
 *.user
 *.suo
 *.tmp
+__pycache__/
+*.pyc
