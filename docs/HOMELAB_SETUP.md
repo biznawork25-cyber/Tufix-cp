@@ -4,6 +4,22 @@
 
 > **Safety boundary (from the project README):** Tufix CP Desk binds to loopback only and is **not** designed to be exposed to a LAN, reverse proxy, or the public internet. Do **not** open port 5080 beyond `127.0.0.1`, do not port-forward it, and do not put it behind a public reverse proxy. It is a simulation/workflow tool, not a production service.
 
+## Quick install (Ubuntu)
+
+A one-line installer is provided at `install-ubuntu.sh`. It handles the .NET 9 SDK, builds from source, installs to `/opt/tufixcp`, creates the systemd user service, enables boot auto-start via user lingering, and starts the app:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/biznawork25-cyber/Tufix-cp/main/install-ubuntu.sh | bash
+```
+
+Or download and run manually:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/biznawork25-cyber/Tufix-cp/main/install-ubuntu.sh -o install-ubuntu.sh
+chmod +x install-ubuntu.sh
+bash install-ubuntu.sh --from-source
+```
+
 ### Component Protection context (homelab)
 
 Tufix CP Desk simulates **Component Protection (CP)** concepts at the workflow level.
@@ -125,6 +141,16 @@ FIRST-RUN SETUP CODE (one-time, invalidated on use):
 ```
 
 Open a browser on this PC to `http://localhost:5080`, enter the setup code, and create the initial administrator account (passcode min. 14 characters). Thereafter, sign in with individual accounts.
+
+---
+
+### Interface language (i18n)
+
+After signing in, a **Language** selector appears in the top-right of the app header.
+Choose from English, Spanish, French, German, Portuguese, Italian, Dutch, or Polish.
+Your choice is saved in browser storage and persists across reloads. Translations cover
+interface strings only; this remains a simulation/workflow tool with no real vehicle
+connectivity.
 
 ---
 

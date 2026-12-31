@@ -11,6 +11,7 @@
   <link rel="apple-touch-icon" href="/icon-192.png">
   <title>TUFIX CP DESK — NEURAL INTERFACE</title>
   <link rel="stylesheet" href="/styles.css">
+  <script type="module" src="/i18n.js"></script>
   <script type="module" src="/app.js"></script>
 </head>
 <body>
@@ -31,7 +32,7 @@
           <path d="M14 24L22 32L34 16" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
         </svg>
       </div>
-      <p class="eyebrow">NEURAL LINK ESTABLISHED</p>
+      <p class="eyebrow" data-i18n="neuralLinkEstablished">NEURAL LINK ESTABLISHED</p>
       <h1>TUFIX <span class="accent">CP DESK</span></h1>
       <p class="subtitle">Component Protection Neural Interface v2.0</p>
 
@@ -39,7 +40,7 @@
       <form id="login-form" autocomplete="on" novalidate>
         <div class="field-group">
           <label for="login-username" class="field-label">
-            <span>USERNAME</span>
+            <span data-i18n="username">USERNAME</span>
             <span class="field-hint">TECHNICIAN ID</span>
           </label>
           <div class="input-wrapper">
@@ -49,7 +50,7 @@
         </div>
         <div class="field-group">
           <label for="login-password" class="field-label">
-            <span>PASSCODE</span>
+            <span data-i18n="passcode">PASSCODE</span>
             <span class="field-hint">ENCRYPTED</span>
           </label>
           <div class="input-wrapper">
@@ -62,7 +63,7 @@
           </div>
         </div>
         <button class="button button-primary full-width" type="submit">
-          <span class="btn-text">INITIALIZE SESSION</span>
+          <span class="btn-text" data-i18n="initializeSession">INITIALIZE SESSION</span>
           <span class="btn-loader" hidden>
             <svg class="spinner" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10" stroke-opacity="0.25"/><path d="M12 2a10 10 0 0 1 10 10" stroke-linecap="round"/></svg>
             <span>SYNCHRONIZING...</span>
@@ -74,26 +75,26 @@
       <!-- First-Run Bootstrap Form -->
       <form id="bootstrap-form" hidden autocomplete="off" novalidate>
         <div class="bootstrap-header">
-          <span class="badge badge-warning">FIRST RUN INITIALIZATION</span>
+          <span class="badge badge-warning" data-i18n="firstRunInitialization">FIRST RUN INITIALIZATION</span>
         </div>
         <div class="field-group">
-          <label for="setup-code" class="field-label"><span>SETUP TOKEN</span><span class="field-hint">ONE-TIME USE</span></label>
+          <label for="setup-code" class="field-label"><span data-i18n="setupToken">SETUP TOKEN</span><span class="field-hint">ONE-TIME USE</span></label>
           <div class="input-wrapper"><input id="setup-code" name="setupCode" type="password" autocomplete="off" required><span class="input-border"></span></div>
         </div>
         <div class="field-group">
-          <label for="setup-username" class="field-label"><span>ADMIN IDENTITY</span><span class="field-hint">3-32 CHARACTERS</span></label>
+          <label for="setup-username" class="field-label"><span data-i18n="adminIdentity">ADMIN IDENTITY</span><span class="field-hint">3-32 CHARACTERS</span></label>
           <div class="input-wrapper"><input id="setup-username" name="username" minlength="3" maxlength="32" autocomplete="username" required><span class="input-border"></span></div>
         </div>
         <div class="field-group">
-          <label for="setup-password" class="field-label"><span>ADMIN PASSCODE</span><span class="field-hint">MIN 14 CHARACTERS</span></label>
+          <label for="setup-password" class="field-label"><span data-i18n="adminPasscode">ADMIN PASSCODE</span><span class="field-hint">MIN 14 CHARACTERS</span></label>
           <div class="input-wrapper"><input id="setup-password" name="password" type="password" minlength="14" maxlength="128" autocomplete="new-password" required><span class="input-border"></span></div>
         </div>
-        <button class="button button-primary full-width" type="submit"><span class="btn-text">CREATE ADMINISTRATOR</span></button>
+        <button class="button button-primary full-width" type="submit"><span class="btn-text" data-i18n="createAdministrator">CREATE ADMINISTRATOR</span></button>
         <p id="bootstrap-error" class="form-error" role="alert" aria-live="polite"></p>
         <p class="fine-print">Setup token displayed once in terminal. Choose a high-entropy passcode (≥14 chars).</p>
       </form>
 
-      <p class="fine-print safety-banner">⚠ SIMULATION MODE — NO PHYSICAL ECU / VEHICLE NETWORK / OEM LINK</p>
+      <p class="fine-print safety-banner" data-i18n="simulationOnly">⚠ SIMULATION MODE — NO PHYSICAL ECU / VEHICLE NETWORK / OEM LINK</p>
     </div>
   </section>
 
@@ -101,7 +102,7 @@
   <div id="app-shell" class="app-shell" hidden>
     <!-- Sidebar Navigation -->
     <aside class="sidebar" role="navigation" aria-label="Neural interface navigation">
-      <a class="brand" href="#" data-view="dashboard" aria-label="Tufix CP Desk - Neural Interface">
+      <a class="brand" href="#" data-view="dashboard" aria-label="Tufix CP Desk - Neural Interface" data-i18n="appTitle">
         <span class="brand-mark" aria-hidden="true">
           <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
             <rect width="48" height="48" rx="8" fill="url(#grad)"/>
@@ -114,43 +115,43 @@
       <div class="connection-status" aria-live="polite">
         <span class="status-indicator" data-status="connecting">
           <span class="status-dot"></span>
-          <span class="status-text">LINK ESTABLISHING...</span>
+          <span class="status-text" data-i18n="linkEstablishing">LINK ESTABLISHING...</span>
         </span>
-        <span class="latency-display">RTT: <span id="rtt-value">--</span>ms</span>
+        <span class="latency-display" data-i18n-title="rttLabel">RTT: <span id="rtt-value">--</span>ms</span>
       </div>
 
       <p class="nav-label">NEURAL MODULES</p>
       <nav id="navigation" aria-label="Workspace sections">
-        <button class="nav-item active" data-view="dashboard" aria-current="true">
+        <button class="nav-item active" data-view="dashboard" aria-current="true" data-i18n="dashboardLabel">
           <span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg></span>
           <span>DASHBOARD</span>
           <span class="nav-badge" id="dashboard-badge" hidden>3</span>
         </button>
-        <button class="nav-item" data-view="components">
+        <button class="nav-item" data-view="components" data-i18n="componentsLabel">
           <span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 17h8M12 17v-4"/></svg></span>
           <span>COMPONENTS</span>
         </button>
-        <button class="nav-item" data-view="diagnostics">
+        <button class="nav-item" data-view="diagnostics" data-i18n="diagnosticsLabel">
           <span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg></span>
           <span>DIAGNOSTICS</span>
         </button>
-        <button class="nav-item" data-view="journal">
+        <button class="nav-item" data-view="journal" data-i18n="journalLabel">
           <span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><line x1="10" y1="9" x2="8" y2="9"/></svg></span>
           <span>JOURNAL</span>
         </button>
-        <button class="nav-item" data-view="uds">
+        <button class="nav-item" data-view="uds" data-i18n="udsLabel">
           <span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v-4M12 7v-4"/></svg></span>
           <span>UDS SESSIONS</span>
         </button>
-        <button class="nav-item" data-view="dtcs">
+        <button class="nav-item" data-view="dtcs" data-i18n="dtcsLabel">
           <span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg></span>
           <span>DTC REGISTRY</span>
         </button>
-        <button class="nav-item" data-view="simulator">
+        <button class="nav-item" data-view="simulator" data-i18n="simulatorLabel">
           <span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg></span>
           <span>FAULT INJECTOR</span>
         </button>
-        <button class="nav-item" data-view="audit">
+        <button class="nav-item" data-view="audit" data-i18n="auditLabel">
           <span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg></span>
           <span>AUDIT TRAIL</span>
         </button>
@@ -158,13 +159,13 @@
 
       <div class="sidebar-bottom">
         <div class="system-info">
-          <div class="info-row"><span class="info-label">VERSION</span><span class="info-value" id="version-display">2.0.0</span></div>
-          <div class="info-row"><span class="info-label">UPTIME</span><span class="info-value" id="uptime-display">00:00:00</span></div>
-          <div class="info-row"><span class="info-label">MODE</span><span class="info-value mode-badge">SIMULATION</span></div>
+          <div class="info-row"><span class="info-label" data-i18n="versionLabel">VERSION</span><span class="info-value" id="version-display">2.0.0</span></div>
+          <div class="info-row"><span class="info-label" data-i18n="uptimeLabel">UPTIME</span><span class="info-value" id="uptime-display">00:00:00</span></div>
+          <div class="info-row"><span class="info-label" data-i18n="modeLabel">MODE</span><span class="info-value mode-badge" data-i18n="simulationMode">SIMULATION</span></div>
         </div>
         <button id="logout-button" class="nav-item logout-button" aria-label="Terminate neural link">
           <span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg></span>
-          <span>TERMINATE LINK</span>
+          <span data-i18n="logoutLabel">TERMINATE LINK</span>
         </button>
       </div>
     </aside>
@@ -189,6 +190,11 @@
             <span>LIVE</span>
           </div>
           <span id="current-user" class="user-badge" aria-label="Current user"></span>
+          <div class="language-selector" aria-label="Language">
+            <label class="field-label" for="language-select" style="font-size:0.75rem;opacity:0.7;margin-right:6px;">LANGUAGE</label>
+            <select id="language-select" class="table-select" style="font-size:0.75rem;padding:2px 6px;border-radius:4px;background:#0f172a;color:#f1f5f9;border:1px solid #334155;">
+            </select>
+          </div>
           <button id="change-password-button" class="button button-secondary button-small" aria-label="Rotate credentials">ROTATE CREDENTIALS</button>
           <span class="offline-badge" aria-label="Local only mode"><span class="status-dot"></span>LOCAL ONLY</span>
         </div>

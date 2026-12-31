@@ -7,6 +7,7 @@ import { State } from './state.js';
 import { UI } from './ui.js';
 import { Navigation } from './navigation.js';
 import { Components } from './components.js';
+import { I18n } from './i18n.js';
 
 const App = {
     // Delegate State accessors for components/navigation
@@ -32,6 +33,8 @@ const App = {
 
     async init() {
         Components.init(this);
+        I18n.init();
+        this.renderLanguageSelector();
 
         try {
             const setupStatus = await API.get('/api/auth/setup-status');
@@ -145,6 +148,55 @@ const App = {
         this.renderCurrentView();
     },
 
+    renderLanguageSelector() {
+        const select = document.getElementById('language-select');
+        if (!select) return;
+        select.innerHTML = I18n.languageOptions();
+        select.onchange = (e) => {
+            I18n.set(e.target.value);
+            this.refreshTranslations();
+            this.renderCurrentView();
+        };
+    },
+
+    refreshTranslations() {
+        // Update all [data-i18n] elements
+        document.querySelectorAll('[data-i18n]').forEach(el => {
+            const key = el.getAttribute('data-i18n');
+            el.textContent = I18n.t(key);
+        });
+        // Update placeholders
+        document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
+            const key = el.getAttribute('data-i18n-placeholder');
+            el.placeholder = I18n.t(key);
+        });
+        // Update titles
+        document.querySelectorAll('[data-i18n-title]').forEach(el => {
+            const key = el.getAttribute('data-i18n-title');
+            el.title = I18n.t(key);
+        });
+        // Update page title based on current view
+        const titles = {
+            dashboard: 'pageTitleDashboard',
+            overview: 'pageTitleDashboard',
+            vehicles: 'pageTitleVehicles',
+            modules: 'pageTitleModules',
+            'work-orders': 'pageTitleWorkOrders',
+            ownership: 'pageTitleOwnership',
+            team: 'pageTitleTeam',
+            referrals: 'pageTitleReferrals',
+            simulator: 'pageTitleSimulator',
+            audit: 'pageTitleAudit',
+            safety: 'pageTitleSafety'
+        };
+        const view = State.currentView;
+        if (titles[view]) {
+            document.getElementById('page-title').textContent = I18n.t(titles[view]);
+        }
+        // Re-render language selector options (to update selected state)
+        this.renderLanguageSelector();
+    },
+
     renderCurrentView() {
         const main = document.getElementById('view-container');
         const view = State.currentView;
@@ -157,19 +209,19 @@ const App = {
         }
 
         const titles = {
-            dashboard: 'Overview',
-            overview: 'Overview',
-            vehicles: 'Vehicles',
-            modules: 'Modules',
-            'work-orders': 'Work orders',
-            ownership: 'Ownership review',
-            team: 'Team accounts',
-            referrals: 'Provider referrals',
-            simulator: 'Handshake simulator',
-            audit: 'Audit trail',
-            safety: 'Safety boundaries'
+            dashboard: 'pageTitleDashboard',
+            overview: 'pageTitleDashboard',
+            vehicles: 'pageTitleVehicles',
+            modules: 'pageTitleModules',
+            'work-orders': 'pageTitleWorkOrders',
+            ownership: 'pageTitleOwnership',
+            team: 'pageTitleTeam',
+            referrals: 'pageTitleReferrals',
+            simulator: 'pageTitleSimulator',
+            audit: 'pageTitleAudit',
+            safety: 'pageTitleSafety'
         };
-        document.getElementById('page-title').textContent = titles[view] || 'Overview';
+        document.getElementById('page-title').textContent = I18n.t(titles[view] || 'pageTitleDashboard', 'Overview');
 
         switch (view) {
             case 'dashboard':

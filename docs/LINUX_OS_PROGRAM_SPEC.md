@@ -179,6 +179,24 @@ journalctl --user -u tufixcp.service -f
 
 Stop with `systemctl --user stop tufixcp.service`.
 
+#### Ubuntu one-line installer
+
+A complete Ubuntu installer is provided at `install-ubuntu.sh`. It handles the .NET 9 SDK, builds from source, installs to `/opt/tufixcp`, creates the systemd user service, enables user lingering for boot auto-start, and starts the app:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/biznawork25-cyber/Tufix-cp/main/install-ubuntu.sh | bash
+```
+
+Or download and inspect first:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/biznawork25-cyber/Tufix-cp/main/install-ubuntu.sh -o install-ubuntu.sh
+chmod +x install-ubuntu.sh
+bash install-ubuntu.sh --from-source
+```
+
+The installer supports Ubuntu 22.04 through 26.04 LTS. It installs the app as a loopback-only local service on `http://127.0.0.1:5080`.
+
 ### Firewall
 
 The program binds only to the loopback interface (`127.0.0.1`, port `5080`). It is **not**
@@ -213,6 +231,19 @@ follow the OS per-user application-data conventions:
 
 - Linux: `~/.local/share/TufixCP/data.json`
 - Simulation journal: `~/.local/share/TufixCP/simulation/`
+
+---
+
+### User interface language (i18n)
+
+The web interface supports multiple languages. A **Language** selector appears in the
+top-right of the app header after sign-in. The chosen language is persisted in
+`localStorage` and survives reloads. Supported languages include English, Spanish,
+French, German, Portuguese, Italian, Dutch, and Polish.
+
+Translations cover interface strings only; they do not enable any real vehicle
+connectivity, OEM access, or component unlocking. This application remains a
+simulation and workflow tool.
 
 ---
 
