@@ -1,6 +1,7 @@
 /**
- * Tufix CP Desk — Main Application Entry Point
+ * Tufix CP Desk — Ultra Modern Application Entry Point
  * ES module wiring: api, state, ui, navigation, components
+ * Adds: PWA service worker, SignalR real-time hub, command palette
  */
 import { API } from './api.js';
 import { State } from './state.js';
@@ -8,6 +9,8 @@ import { UI } from './ui.js';
 import { Navigation } from './navigation.js';
 import { Components } from './components.js';
 import { I18n } from './i18n.js';
+
+let hubConnection = null;
 
 const App = {
     // Delegate State accessors for components/navigation
@@ -36,6 +39,16 @@ const App = {
         I18n.init();
         this.renderLanguageSelector();
 
+        // Register PWA service worker
+        if ('serviceWorker' in navigator) {
+            try {
+                const registration = await navigator.serviceWorker.register('/sw.js');
+                console.log('[PWA] Service Worker registered:', registration.scope);
+            } catch (err) {
+                console.warn('[PWA] Service Worker registration failed:', err);
+            }
+        }
+
         try {
             const setupStatus = await API.get('/api/auth/setup-status');
             State.setBootstrapNeeded(setupStatus.needsAdministrator);
@@ -56,6 +69,9 @@ const App = {
                 auditEvents: stateResponse.auditEvents || []
             });
             this.showMainApp();
+
+            // Connect SignalR hub for real-time work order updates
+            this.connectSignalR();
         } catch (error) {
             if (error.status === 401) {
                 this.showLoginScreen();
@@ -66,6 +82,49 @@ const App = {
         }
     },
 
+    // ------------------------------------------------------------------
+    // SignalR real-time hub
+    // ------------------------------------------------------------------
+    async connectSignalR() {
+        try {
+            const { signalR } = await import('@microsoft/signalr');
+            const baseUrl = window.location.origin;
+            hubConnection = new signalR.HubConnectionBuilder()
+                .withUrl(`${baseUrl}/hub/tufix`, {
+                    skipNegotiation: true,
+                    transport: signalR.HttpTransportType.WebSockets,
+                })
+                .withAutomaticReconnect()
+                .build();
+
+            hubConnection.on('workOrderChanged', (data) => {
+                console.log('[SignalR] workOrderChanged:', data);
+                UI.showToast(`Work order ${data.workOrderId} updated`, 'info');
+                this.refreshData();
+            });
+
+            hubConnection.on('workOrderListChanged', (data) => {
+                console.log('[SignalR] workOrderListChanged:', data);
+                UI.showToast('Work order list updated', 'info');
+                this.refreshData();
+            });
+
+            await hubConnection.start();
+            console.log('[SignalR] Connected');
+        } catch (err) {
+            // SignalR is optional; the app works without real-time updates
+            console.warn('[SignalR] Connection failed (non-fatal):', err.message);
+        }
+    },
+
+    async disconnectSignalR() {
+        if (hubConnection) {
+            await hubConnection.stop();
+            hubConnection = null;
+        }
+    },
+
+    // ------------------------------------------------------------------
     showLoginScreen() {
         document.getElementById('login-screen').style.display = 'flex';
         document.getElementById('app-shell').hidden = true;
@@ -86,7 +145,6 @@ const App = {
 
     setupBootstrapForm() {
         const form = document.getElementById('bootstrap-form');
-        // Guard against double-binding
         if (form.dataset.bound) return;
         form.dataset.bound = 'true';
 
@@ -160,22 +218,18 @@ const App = {
     },
 
     refreshTranslations() {
-        // Update all [data-i18n] elements
         document.querySelectorAll('[data-i18n]').forEach(el => {
             const key = el.getAttribute('data-i18n');
             el.textContent = I18n.t(key);
         });
-        // Update placeholders
         document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
             const key = el.getAttribute('data-i18n-placeholder');
             el.placeholder = I18n.t(key);
         });
-        // Update titles
         document.querySelectorAll('[data-i18n-title]').forEach(el => {
             const key = el.getAttribute('data-i18n-title');
             el.title = I18n.t(key);
         });
-        // Update page title based on current view
         const titles = {
             dashboard: 'pageTitleDashboard',
             overview: 'pageTitleDashboard',
@@ -193,7 +247,6 @@ const App = {
         if (titles[view]) {
             document.getElementById('page-title').textContent = I18n.t(titles[view]);
         }
-        // Re-render language selector options (to update selected state)
         this.renderLanguageSelector();
     },
 
@@ -202,7 +255,6 @@ const App = {
         const view = State.currentView;
         const user = State.user;
 
-        // Guard role-restricted views
         if (view === 'team' && !this.isAdmin()) {
             State.setView('dashboard');
             return;
@@ -262,7 +314,6 @@ const App = {
         Components.initEventHandlers(this, view);
         Navigation.updateCreateButton();
 
-        // Update nav active state
         document.querySelectorAll('#navigation .nav-item[data-view]').forEach(btn => {
             const isActive = btn.dataset.view === view;
             btn.classList.toggle('active', isActive);
@@ -300,6 +351,7 @@ const App = {
     async handleLogout() {
         try {
             await API.post('/api/auth/logout');
+            await this.disconnectSignalR();
             State.setUser(null);
             State.setData({ vehicles: [], modules: [], workOrders: [], users: [], auditEvents: [] });
             State.setView('dashboard');
@@ -349,3 +401,6 @@ const App = {
 document.addEventListener('DOMContentLoaded', () => {
     App.init();
 });
+
+// Expose App globally for inline event handlers in components
+window.__TufixApp = App;

@@ -11,10 +11,12 @@ public static class HealthEndpoints
         {
             return Results.Ok(new
             {
-                status = "offline",
+                status = "online",
                 vehicleInterface = false,
                 oemConnection = false,
-                message = "Tufix CP Desk - Local simulation and workflow tool only. No vehicle network or OEM connectivity."
+                message = "Tufix CP Desk — Local simulation and workflow tool only. No vehicle network or OEM connectivity.",
+                version = "2.0.0",
+                timestamp = DateTimeOffset.UtcNow
             });
         });
     }

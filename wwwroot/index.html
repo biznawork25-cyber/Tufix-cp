@@ -8,10 +8,15 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <link rel="manifest" href="/manifest.webmanifest">
   <link rel="icon" type="image/svg+xml" href="/icon.svg">
-  <link rel="apple-touch-icon" href="/icon-192.png">
   <title>TUFIX CP DESK — NEURAL INTERFACE</title>
   <link rel="stylesheet" href="/styles.css">
   <script type="module" src="/i18n.js"></script>
+  <script src="/signalr.js"></script>
+  <script type="module" src="/api.js"></script>
+  <script type="module" src="/state.js"></script>
+  <script type="module" src="/ui.js"></script>
+  <script type="module" src="/navigation.js"></script>
+  <script type="module" src="/components.js"></script>
   <script type="module" src="/app.js"></script>
 </head>
 <body>
@@ -28,8 +33,14 @@
     <div class="login-card">
       <div class="brand-mark" aria-hidden="true">
         <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <rect width="48" height="48" rx="8" fill="url(#grad)"/>
-          <path d="M14 24L22 32L34 16" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+          <defs>
+            <linearGradient id="grad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#00f2ff" />
+              <stop offset="100%" stop-color="#001dff" />
+            </linearGradient>
+          </defs>
+          <rect width="48" height="48" rx="10" fill="url(#grad)" />
+          <path d="M14 24L22 32L34 16" stroke="#ffffff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
         </svg>
       </div>
       <p class="eyebrow" data-i18n="neuralLinkEstablished">NEURAL LINK ESTABLISHED</p>
@@ -105,8 +116,14 @@
       <a class="brand" href="#" data-view="dashboard" aria-label="Tufix CP Desk - Neural Interface" data-i18n="appTitle">
         <span class="brand-mark" aria-hidden="true">
           <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <rect width="48" height="48" rx="8" fill="url(#grad)"/>
-            <path d="M14 24L22 32L34 16" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+            <defs>
+              <linearGradient id="grad2" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#00f2ff" />
+                <stop offset="100%" stop-color="#001dff" />
+              </linearGradient>
+            </defs>
+            <rect width="48" height="48" rx="10" fill="url(#grad2)" />
+            <path d="M14 24L22 32L34 16" stroke="#ffffff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
           </svg>
         </span>
         <span><strong>TUFIX</strong><small>CP DESK</small></span>
@@ -127,25 +144,25 @@
           <span>DASHBOARD</span>
           <span class="nav-badge" id="dashboard-badge" hidden>3</span>
         </button>
-        <button class="nav-item" data-view="components" data-i18n="componentsLabel">
+        <button class="nav-item" data-view="vehicles" data-i18n="vehiclesLabel">
           <span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 17h8M12 17v-4"/></svg></span>
-          <span>COMPONENTS</span>
+          <span>VEHICLES</span>
         </button>
-        <button class="nav-item" data-view="diagnostics" data-i18n="diagnosticsLabel">
-          <span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg></span>
-          <span>DIAGNOSTICS</span>
+        <button class="nav-item" data-view="modules" data-i18n="modulesLabel">
+          <span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 17h8M12 17v-4M12 7v-4"/></svg></span>
+          <span>MODULES</span>
         </button>
-        <button class="nav-item" data-view="journal" data-i18n="journalLabel">
+        <button class="nav-item" data-view="work-orders" data-i18n="workOrdersLabel">
           <span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><line x1="10" y1="9" x2="8" y2="9"/></svg></span>
-          <span>JOURNAL</span>
+          <span>WORK ORDERS</span>
         </button>
-        <button class="nav-item" data-view="uds" data-i18n="udsLabel">
-          <span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v-4M12 7v-4"/></svg></span>
-          <span>UDS SESSIONS</span>
+        <button class="nav-item" data-view="ownership" data-i18n="ownershipLabel">
+          <span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg></span>
+          <span>OWNERSHIP</span>
         </button>
-        <button class="nav-item" data-view="dtcs" data-i18n="dtcsLabel">
-          <span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg></span>
-          <span>DTC REGISTRY</span>
+        <button class="nav-item" data-view="referrals" data-i18n="referralsLabel">
+          <span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v-4"/></svg></span>
+          <span>REFERRALS</span>
         </button>
         <button class="nav-item" data-view="simulator" data-i18n="simulatorLabel">
           <span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg></span>
@@ -155,6 +172,12 @@
           <span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg></span>
           <span>AUDIT TRAIL</span>
         </button>
+        {{#if isAdmin}}
+        <button class="nav-item" data-view="team" data-i18n="teamLabel">
+          <span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></span>
+          <span>TEAM</span>
+        </button>
+        {{/if}}
       </nav>
 
       <div class="sidebar-bottom">
@@ -192,8 +215,7 @@
           <span id="current-user" class="user-badge" aria-label="Current user"></span>
           <div class="language-selector" aria-label="Language">
             <label class="field-label" for="language-select" style="font-size:0.75rem;opacity:0.7;margin-right:6px;">LANGUAGE</label>
-            <select id="language-select" class="table-select" style="font-size:0.75rem;padding:2px 6px;border-radius:4px;background:#0f172a;color:#f1f5f9;border:1px solid #334155;">
-            </select>
+            <select id="language-select" class="table-select"></select>
           </div>
           <button id="change-password-button" class="button button-secondary button-small" aria-label="Rotate credentials">ROTATE CREDENTIALS</button>
           <span class="offline-badge" aria-label="Local only mode"><span class="status-dot"></span>LOCAL ONLY</span>

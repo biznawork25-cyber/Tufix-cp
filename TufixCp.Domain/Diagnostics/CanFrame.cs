@@ -7,8 +7,22 @@ namespace TufixCp.Domain.Diagnostics;
 /// <c>[id:4 big-endian][dlc:1][data:0-8][crc32:4 big-endian over everything before it]</c>.
 /// ISO-TP segmentation lives above this layer.
 /// </summary>
-public sealed record CanFrame(uint Id, ReadOnlyMemory<byte> Data, bool IsExtendedId = false)
+public sealed record CanFrame
 {
+    public CanFrame(uint id, ReadOnlyMemory<byte> data, bool isExtendedId = false)
+    {
+        if (data.Length > MaxDataLength)
+            throw new ArgumentException(
+                $"CAN frame data exceeds {MaxDataLength} bytes; ISO-TP segmentation is handled above this layer.", nameof(data));
+        Id = id;
+        Data = data;
+        IsExtendedId = isExtendedId;
+    }
+
+    public uint Id { get; init; }
+    public ReadOnlyMemory<byte> Data { get; init; }
+    public bool IsExtendedId { get; init; }
+
     public const int MaxDataLength = 8;
     private const int WireOverhead = 9; // 4 id + 1 dlc + 4 crc
 
@@ -23,7 +37,7 @@ public sealed record CanFrame(uint Id, ReadOnlyMemory<byte> Data, bool IsExtende
         BinaryPrimitives.WriteUInt32BigEndian(wire, Id);
         wire[4] = (byte)data.Length;
         data.CopyTo(wire.AsSpan(5));
-        BinaryPrimitives.WriteUInt32BigEndian(wire[(5 + data.Length)..], Crc32.Compute(wire.AsSpan(0, 5 + data.Length)));
+        BinaryPrimitives.WriteUInt32BigEndian(wire.AsSpan(5 + data.Length), Crc32.Compute(wire.AsSpan(0, 5 + data.Length)));
         return wire;
     }
 
@@ -60,7 +74,7 @@ public sealed record CanFrame(uint Id, ReadOnlyMemory<byte> Data, bool IsExtende
             return false;
         }
 
-        frame = new CanFrame(id, wire.Slice(5, dlc).ToArray(), IsExtendedId: id > 0x7FF);
+        frame = new CanFrame(id, wire.Slice(5, dlc).ToArray(), isExtendedId: id > 0x7FF);
         return true;
     }
 }

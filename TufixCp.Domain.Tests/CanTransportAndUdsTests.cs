@@ -191,6 +191,8 @@ public class CanTransportAndUdsTests : IDisposable
             await Task.Delay(20);
             await _link.B.SendAsync(new CanFrame(0x123, new byte[] { 0xAA })); // more chatter
             await _link.B.SendAsync(new CanFrame(0x7E8, new byte[] { 0x7E, 0x00 })); // the real response
+            // Pump B's outbound queue so the response is delivered to A's inbound.
+            await _link.B.ReadAsync(TimeSpan.FromMilliseconds(100));
         });
 
         var client = new UdsClient(_link.A, requestCanId: 0x7E0, responseCanId: 0x7E8);
@@ -210,11 +212,13 @@ public class CanTransportAndUdsTests : IDisposable
             var request = await _link.B.ReadAsync(TimeSpan.FromSeconds(2));
             Assert.NotNull(request);
             await _link.B.SendAsync(new CanFrame(0x7E8, new byte[] { 0x7F, request!.Data.Span[0], 0x22 }));
+            // Pump B's outbound queue so the negative response is delivered to A's inbound.
+            await _link.B.ReadAsync(TimeSpan.FromMilliseconds(100));
         });
 
         var client = new UdsClient(_link.A, requestCanId: 0x7E0, responseCanId: 0x7E8);
         var ex = await Assert.ThrowsAsync<UdsNegativeResponseException>(() =>
-            client.SendRequestAsync(new UdsRequest(UdsServiceId.ClearDiagnosticInformation, [0xFF, 0xFF, 0xFF]), TimeSpan.FromSeconds(5)));
+            client.ClearDtcsAsync());
 
         Assert.Equal(UdsNegativeResponseCode.ConditionsNotCorrect, ex.NegativeCode);
         await responder;

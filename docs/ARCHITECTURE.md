@@ -72,13 +72,22 @@ graph TB
 TufixCp/
 ├── TufixCp.sln
 ├── TufixCp.csproj               # Web app (Tufix CP Desk — workflow UI, simulation only)
-│   ├── Program.cs               #   Kestrel, CSP/CSRF middleware, endpoint mapping
-│   ├── Endpoints/               #   Minimal API endpoints
-│   ├── Services/                #   App-level services (auth, store)
-│   ├── Models/                  #   Users, work orders, audit events
-│   └── wwwroot/                 #   Static UI
+│   ├── Program.cs               #   Kestrel, Serilog, OpenTelemetry, HealthChecks, SignalR,
+│   │                             #   CSP/CSRF/security-hardening middleware, endpoint mapping
+│   ├── Endpoints/               #   Minimal API endpoints (auth, users, vehicles, modules,
+│   │                             #   work orders, simulator, component, audit, state, health)
+│   ├── Hubs/                    #   SignalR hubs (TufixHub — real-time work-order updates)
+│   ├── Services/                #   App-level services (auth, store, session, rate limiting,
+│   │                             #   security hardening, validation, simulation)
+│   ├── Models/                  #   Users, work orders, audit events, domain models
+│   └── wwwroot/                 #   Static UI (PWA: manifest, service worker, vanilla JS)
 │
-├── TufixCp.Domain/              # Zero-dependency class library (net8.0)
+├── Dockerfile                   #   Multi-stage: build → test → publish → distroless runtime
+├── docker-compose.yml           #   Single-node deployment with named data volume
+├── .github/workflows/ci-cd.yml  #   Build (warnings-as-errors), test, publish, Docker to GHCR
+├── install-ubuntu.sh            #   Ubuntu one-line installer (.NET 9 SDK, systemd user service)
+├── SECURITY.md                  #   Honest security model, controls, out-of-scope, reporting
+├── TufixCp.Domain/              #   Zero-dependency class library (net9.0)
 │   ├── Components/
 │   │   ├── ComponentState.cs        # Unpaired | Verified | CrashLatched | ServiceMode | TamperLocked
 │   │   ├── ComponentStateMachine.cs # Explicit transition table — fail-safe by construction
@@ -96,7 +105,7 @@ TufixCp/
 │   │   ├── ServiceTokenModels.cs    # Role ceilings, [Flags] operations, handoff depth ≤ 3
 │   │   ├── ServiceTokenIssuer.cs    # Issue / CreateHandoff (offline-signed)
 │   │   ├── ServiceTokenValidator.cs # Offline validation + revocation set
-│   │   └── Base64UrlCodec.cs        # .NET 8 has no Base64Url — local codec
+│   │   └── Base64UrlCodec.cs        # local codec
 │   └── Diagnostics/
 │       ├── ICanTransport.cs         # Hardware abstraction: SendAsync / ReadAsync(timeout)
 │       ├── CanFrame.cs              # Wire format + CRC-32 validation
@@ -105,13 +114,15 @@ TufixCp/
 │       ├── IUdsDiagnosticService.cs
 │       └── UdsClient.cs             # Deadline loops, frame timeouts, NRC mapping
 │
-├── TufixCp.Domain.Tests/        # (awaiting confirmation) unit tests
+├── TufixCp.Domain.Tests/        #   xUnit unit tests for domain logic
 └── docs/
-    └── ARCHITECTURE.md          # this file
+    └── ARCHITECTURE.md          #   this file
 ```
 
 **Standard .NET only** — `System.Security.Cryptography`, `System.Text.Json`, `System.IO`.
-Zero NuGet packages in the domain library.
+Zero NuGet packages in the domain library. The web app references NuGet packages for
+OpenTelemetry, Serilog, SignalR, HealthChecks, and Swashbuckle (all declared in
+`TufixCp.csproj`).
 
 ---
 

@@ -33,7 +33,6 @@ public sealed class UdsClient : IUdsDiagnosticService
             throw new UdsException($"Request of {wire.Length} bytes needs ISO-TP segmentation, which is not available yet.");
 
         await _transport.SendAsync(new CanFrame(_requestCanId, wire), cancellationToken);
-
         var waited = timeout ?? DefaultTimeout;
         var deadline = DateTimeOffset.UtcNow + waited;
 
@@ -47,9 +46,11 @@ public sealed class UdsClient : IUdsDiagnosticService
             if (remaining <= TimeSpan.Zero)
                 throw new UdsTimeoutException(waited);
 
-            using var timeoutCts = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
-            timeoutCts.CancelAfter(remaining);
-            var frame = await _transport.ReadAsync(remaining, timeoutCts.Token);
+            cancellationToken.ThrowIfCancellationRequested();
+
+            // ReadAsync returns null when its own deadline is reached (never throws
+            // for an empty bus), so no linked CTS is needed here.
+            var frame = await _transport.ReadAsync(remaining);
             if (frame is null)
                 throw new UdsTimeoutException(waited);
 
@@ -83,8 +84,11 @@ public sealed class UdsClient : IUdsDiagnosticService
                         return ParseResponse(reassembly.ToArray()[..expectedTotal.Value], request.ServiceId);
                     continue;
 
-                default: // 0x3 flow control or padding — ignore
+                case 0x3: // flow control — ignore
                     continue;
+
+                default: // not ISO-TP framed — treat the whole payload as a UDS response
+                    return ParseResponse(raw, request.ServiceId);
             }
         }
     }

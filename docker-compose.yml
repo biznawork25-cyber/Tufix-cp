@@ -1,0 +1,42 @@
+# ==============================================================================
+# Tufix CP Desk — Docker Compose (Ultra Modern)
+# Single-node local deployment with named volume for data persistence.
+# Binds to loopback only — not exposed to the LAN by design.
+# ==============================================================================
+
+services:
+  tufixcp:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: runtime
+    container_name: tufixcp
+    restart: unless-stopped
+    # Loopback-only binding; not published to the host network by design.
+    # Access via `docker exec -it tufixcp bash` or from another container on the
+    # same Docker network. Do NOT map port 5080 to the host.
+    networks:
+      - tufixcp-net
+    volumes:
+      - tufixcp-data:/data
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Production
+      - DOTNET_SYSTEM_GLOBALIZATION_INVARIANT=1
+      - TUFIXCP_DATA_DIR=/data
+      - TUFIXCP_SIM_DIR=/data/simulation
+    healthcheck:
+      test: ["CMD", "curl", "-sf", "http://127.0.0.1:5080/api/health"]
+      interval: 30s
+      timeout: 3s
+      start_period: 10s
+      retries: 3
+    user: "1000:1000"
+
+networks:
+  tufixcp-net:
+    driver: bridge
+    internal: true  # no external egress from this network
+
+volumes:
+  tufixcp-data:
+    driver: local

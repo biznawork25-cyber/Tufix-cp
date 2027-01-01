@@ -1,0 +1,39 @@
+{
+  "name": "Tufix CP Desk — Component Protection Neural Interface",
+  "short_name": "Tufix CP Desk",
+  "description": "Local component-protection workspace: vehicle/module inventory, staged work orders, ownership review, referral approval, and audit trail. Simulation only — no vehicle connectivity.",
+  "start_url": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0a0f1a",
+  "theme_color": "#00f2ff",
+  "id": "/",
+  "scope": "/",
+  "lang": "en",
+  "dir": "ltr",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "48x48",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ],
+  "categories": ["productivity", "utilities"],
+  "shortcuts": [
+    {
+      "name": "Dashboard",
+      "short_name": "Dashboard",
+      "url": "/?view=dashboard",
+      "icons": [{ "src": "/icon.svg", "sizes": "48x48" }]
+    },
+    {
+      "name": "Work Orders",
+      "short_name": "Work Orders",
+      "url": "/?view=work-orders",
+      "icons": [{ "src": "/icon.svg", "sizes": "48x48" }]
+    }
+  ],
+  "related_applications": [],
+  "prefer_related_applications": false
+}
